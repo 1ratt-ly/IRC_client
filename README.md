@@ -23,21 +23,30 @@
 
 ## Запуск готового клієнта
 
-Розпакуйте готовий комплект у папку IRC-Client.
+Відкрийте CMD у папці проєкту або розпакованого комплекту. Якщо ви завантажили вихідний код, спочатку виконайте збирання за інструкцією нижче.
 
-Відкрийте `start.bat` для звичайного запуску або `start-no-db.bat` для демонстрації без MySQL. У режимі без бази даних чат працює, а локальну історію вимкнено. Для ручного запуску відкрийте CMD у папці IRC-Client і виконайте:
+### Запуск з історією MySQL
 
-    java -jar irc-client.jar
+1. Запустіть MySQL Community Server 8.4 LTS. У CMD виконайте `setup-db.bat`. Скрипт попросить пароль адміністратора MySQL і застосує `sql/schema.sql`, щоб створити схему `irc_client` і таблицю `received_message`. Повторний запуск зберігає наявні дані. За замовчуванням скрипт використовує обліковий запис `root` і порт `3306`. Інші значення можна передати командою `setup-db.bat <користувач> <порт>`.
+2. Використайте окремий обліковий запис клієнта з правами `SELECT` та `INSERT` на `irc_client.received_message`. Цей обліковий запис клієнт використовує для запису повідомлень і читання історії. Якщо запису ще немає, увійдіть у консоль MySQL як адміністратор і виконайте наведені команди зі своїм паролем для `irc_history`.
+
+   ```sql
+   CREATE USER 'irc_history'@'127.0.0.1' IDENTIFIED BY 'replace-with-your-password';
+   GRANT SELECT, INSERT ON irc_client.received_message TO 'irc_history'@'127.0.0.1';
+   ```
+
+3. Скопіюйте `config/database.properties.example` як `config/database.properties` і вкажіть URL підключення, користувача та пароль. Якщо MySQL працює на іншому порту, зазначте його також у URL.
+4. Запустіть `start.bat` в CMD, підключіться до IRC-сервера та увійдіть у канал. Після отримання повідомлення від іншого учасника введіть `/history`.
+
+### Запуск без історії
+
+Запустіть `start-no-db.bat` в інтерактивному CMD. Для цього режиму достатньо Java 21 і доступу до IRC-сервера.
 
 ### Обмеження профілю
 
 - Одночасно активний один канал. Перехід ручний через `/leave`, підтвердження виходу та новий `/join` або `/create`.
 - TLS обов’язковий. Клієнт перевіряє довіру до сертифіката та ім’я сервера.
 - Форми NickServ доступні після підтвердження сесії на `irc.libera.chat` через TLS на порту `6697` або `7000`. Вводьте дані у відповідь на запити форми. Пароль і код маскуються.
-
-### Вимоги до локальної історії
-
-Для команди `/history` потрібні запущений MySQL Community Server 8.4 LTS, схема `irc_client` з файла `schema.sql` і файл `config/database.properties` із параметрами підключення. Обліковий запис клієнта повинен мати права `SELECT` та `INSERT` на таблицю `received_message`. Для демонстрації історії - `start.bat`.
 
 ## Збирання й тестування
 
@@ -49,4 +58,4 @@ mvn clean package
 
 Команда запускає тести та збирає виконуваний JAR із залежностями в [`target/irc-client.jar`](target/irc-client.jar).
 
-До комплекту IRC-Client скопіюйте `target/irc-client.jar`, `start.bat`, `start-no-db.bat`, `sql/schema.sql` і `config/database.properties.example` зі збереженням підкаталогу `config`.
+До комплекту IRC-Client скопіюйте `target/irc-client.jar`, `setup-db.bat`, `start.bat`, `start-no-db.bat`, `README.md`, `sql/schema.sql` і `config/database.properties.example`. Збережіть підкаталоги `sql` і `config`.
